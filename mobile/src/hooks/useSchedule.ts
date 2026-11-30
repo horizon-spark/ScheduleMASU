@@ -11,11 +11,10 @@ import type { Group, Lesson } from "../api/types";
 import { useNetworkStatus } from "../context/NetworkStatusContext";
 import {
   addDays,
-  getDayIndex,
+  getInitialSchedulePosition,
   getMondayOfWeek,
   getWeekRange,
   isSameDay,
-  WEEKDAYS_COUNT,
 } from "../constants/schedule";
 import { getSubjectKey } from "../types/schedule";
 import type { ScheduleSubject } from "../types/schedule";
@@ -58,10 +57,13 @@ function fetchSubjectSchedule(
 }
 
 export function useSchedule(pagerRef: PagerRef) {
+  const [initialPosition] = useState(() =>
+    getInitialSchedulePosition(new Date()),
+  );
   const [subject, setSubject] = useState<ScheduleSubject | null>(null);
   const [group, setGroup] = useState<Group | null>(null);
-  const [weekStart, setWeekStart] = useState<Date>(() =>
-    getMondayOfWeek(new Date()),
+  const [weekStart, setWeekStart] = useState<Date>(
+    initialPosition.weekStart,
   );
   const [schedule, setSchedule] = useState<Lesson[]>([]);
   const [update, setUpdate] = useState<string | null>(null);
@@ -70,11 +72,11 @@ export function useSchedule(pagerRef: PagerRef) {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isWeekLoading, setIsWeekLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [initialPage, setInitialPage] = useState(0);
+  const [currentPage, setCurrentPage] = useState(initialPosition.dayIndex);
+  const [initialPage, setInitialPage] = useState(initialPosition.dayIndex);
   const { isOffline } = useNetworkStatus();
 
-  const initialPageRef = useRef(0);
+  const initialPageRef = useRef(initialPosition.dayIndex);
   const subjectRef = useRef<ScheduleSubject | null>(null);
   const weekStartRef = useRef<Date>(weekStart);
   const hasResolvedRef = useRef(false);
@@ -240,18 +242,13 @@ export function useSchedule(pagerRef: PagerRef) {
           const isFirstResolve = !hasResolvedRef.current;
 
           if (isFirstResolve && nextSubject) {
-            const monday = getMondayOfWeek(new Date());
-            weekStartRef.current = monday;
-            setWeekStart(monday);
+            const position = getInitialSchedulePosition(new Date());
+            weekStartRef.current = position.weekStart;
+            setWeekStart(position.weekStart);
 
-            // Воскресенье (6) → показываем субботу (5)
-            const dayIndex = Math.min(
-              getDayIndex(new Date()),
-              WEEKDAYS_COUNT - 1,
-            );
-            initialPageRef.current = dayIndex;
-            setInitialPage(dayIndex);
-            setCurrentPage(dayIndex);
+            initialPageRef.current = position.dayIndex;
+            setInitialPage(position.dayIndex);
+            setCurrentPage(position.dayIndex);
           }
 
           subjectRef.current = nextSubject;
@@ -381,14 +378,13 @@ export function useSchedule(pagerRef: PagerRef) {
     if (!prev) {
       // Первый выбор (например, из пустого состояния) — текущая неделя и день
       hasPagerMountedRef.current = false;
-      const monday = getMondayOfWeek(new Date());
-      weekStartRef.current = monday;
-      setWeekStart(monday);
+      const position = getInitialSchedulePosition(new Date());
+      weekStartRef.current = position.weekStart;
+      setWeekStart(position.weekStart);
 
-      const dayIndex = Math.min(getDayIndex(new Date()), WEEKDAYS_COUNT - 1);
-      initialPageRef.current = dayIndex;
-      setInitialPage(dayIndex);
-      setCurrentPage(dayIndex);
+      initialPageRef.current = position.dayIndex;
+      setInitialPage(position.dayIndex);
+      setCurrentPage(position.dayIndex);
     }
 
     subjectRef.current = next;

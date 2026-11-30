@@ -48,6 +48,34 @@ export function addDays(date: Date, days: number): Date {
   return next;
 }
 
+export type InitialSchedulePosition = {
+  weekStart: Date;
+  dayIndex: number;
+};
+
+/**
+ * С какой недели и дня открывать расписание.
+ * В воскресенье учебная неделя уже следующая, поэтому показываем
+ * понедельник следующей недели, а не субботу уходящей.
+ */
+export function getInitialSchedulePosition(
+  date: Date,
+): InitialSchedulePosition {
+  const dayIndex = getDayIndex(date);
+
+  if (dayIndex === 6) {
+    return {
+      weekStart: addDays(getMondayOfWeek(date), 7),
+      dayIndex: 0,
+    };
+  }
+
+  return {
+    weekStart: getMondayOfWeek(date),
+    dayIndex: Math.min(dayIndex, WEEKDAYS_COUNT - 1),
+  };
+}
+
 export function isSameDay(a: Date, b: Date): boolean {
   return (
     a.getFullYear() === b.getFullYear() &&

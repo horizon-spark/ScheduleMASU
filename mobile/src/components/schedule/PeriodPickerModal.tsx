@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   formatWeekRange,
-  getMondayOfWeek,
+  getInitialSchedulePosition,
   getSemesterWeeks,
   getWeekParity,
   isSameDay,
@@ -42,7 +42,8 @@ export function PeriodPickerModal({
   onSelect,
 }: Props) {
   const weeks = useMemo(() => getSemesterWeeks(selectedWeek), [selectedWeek]);
-  const currentWeek = getMondayOfWeek(new Date());
+  // В воскресенье «текущая» учебная неделя уже следующая.
+  const currentWeek = getInitialSchedulePosition(new Date()).weekStart;
   const insets = useSafeAreaInsets();
 
   const selectedIndex = useMemo(() => {

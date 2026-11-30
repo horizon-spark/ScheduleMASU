@@ -3,6 +3,7 @@ import {
   formatUpdateTime,
   formatWeekRange,
   getDayIndex,
+  getInitialSchedulePosition,
   getMondayOfWeek,
   getSemesterWeeks,
   getWeekParity,
@@ -24,6 +25,33 @@ describe("getDayIndex", () => {
   it("maps Monday to 0 and Sunday to 6", () => {
     expect(getDayIndex(new Date(2026, 10, 23))).toBe(0);
     expect(getDayIndex(new Date(2026, 10, 29))).toBe(6);
+  });
+});
+
+describe("getInitialSchedulePosition", () => {
+  it("keeps the current week and day on a weekday", () => {
+    // Четверг, 26 ноября 2026
+    const position = getInitialSchedulePosition(new Date(2026, 10, 26));
+
+    expect(position.weekStart.getDate()).toBe(23);
+    expect(position.dayIndex).toBe(3);
+  });
+
+  it("opens Saturday of the current week on Saturday", () => {
+    // Суббота, 28 ноября 2026
+    const position = getInitialSchedulePosition(new Date(2026, 10, 28));
+
+    expect(position.weekStart.getDate()).toBe(23);
+    expect(position.dayIndex).toBe(5);
+  });
+
+  it("opens the next week on Sunday", () => {
+    // Воскресенье, 29 ноября 2026
+    const position = getInitialSchedulePosition(new Date(2026, 10, 29));
+
+    expect(position.weekStart.getMonth()).toBe(10);
+    expect(position.weekStart.getDate()).toBe(30);
+    expect(position.dayIndex).toBe(0);
   });
 });
 
