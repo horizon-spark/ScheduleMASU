@@ -50,14 +50,13 @@ export function DayPage({
           if (nextAtTop !== isAtTop) setIsAtTop(nextAtTop);
         }}
         refreshControl={
-          isAtTop ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
-            />
-          ) : undefined
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            enabled={isAtTop}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
       >
         {lessons.length === 0 ? (

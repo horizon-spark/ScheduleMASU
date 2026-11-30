@@ -69,14 +69,12 @@ export default function AboutScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <View style={styles.brandPlate}>
-            <Image
-              source={require("../../assets/images/brand/logo-full.png")}
-              style={styles.brandLogo}
-              resizeMode="contain"
-              accessibilityLabel="Мурманский арктический университет"
-            />
-          </View>
+          <Image
+            source={require("../../assets/images/brand/logo-full.png")}
+            style={styles.brandLogo}
+            resizeMode="contain"
+            accessibilityLabel="Мурманский арктический университет"
+          />
           <Text style={styles.name}>MAUverse</Text>
           <Text style={styles.version}>
             Версия {version}
@@ -147,22 +145,11 @@ const styles = StyleSheet.create({
   },
   content: { padding: spacing.lg },
   hero: { alignItems: "center", marginVertical: spacing.lg },
-  brandPlate: {
-    width: 264,
-    maxWidth: "100%",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.lg,
-    marginBottom: spacing.md,
-  },
   brandLogo: {
     width: 240,
     maxWidth: "100%",
     aspectRatio: 240 / 49,
+    marginBottom: spacing.md,
   },
   name: {
     fontFamily: fonts.heading,
