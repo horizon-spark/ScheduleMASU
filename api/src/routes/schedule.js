@@ -22,10 +22,18 @@ const TTL = {
   update: 30,
 };
 
-function buildScheduleRouter() {
+function buildScheduleRouter({ freshLimiter } = {}) {
   const router = express.Router();
 
   router.use(requireAuth);
+
+  // `?fresh=1` обходит кеш и нагружает upstream — лимитируем только его.
+  if (freshLimiter) {
+    router.use((req, res, next) => {
+      if (req.query.fresh !== "1") return next();
+      return freshLimiter(req, res, next);
+    });
+  }
 
   const externalApi = axios.create({
     baseURL: config.scheduleApi.url,

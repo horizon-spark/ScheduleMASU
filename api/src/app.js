@@ -43,12 +43,12 @@ async function createApp() {
   app.use(bodyParser.json({ limit: "100kb" }));
   app.use(passport.initialize());
 
-  const { loginLimiter, apiLimiter } = await createLimiters();
+  const { loginLimiter, apiLimiter, freshLimiter } = await createLimiters();
 
   app.use(buildHealthRouter());
   app.use("/api", apiLimiter);
   app.use("/api", buildAuthRouter({ loginLimiter }));
-  app.use("/api", buildScheduleRouter());
+  app.use("/api", buildScheduleRouter({ freshLimiter }));
 
   app.use((req, res) => {
     req.log.warn("route not found");

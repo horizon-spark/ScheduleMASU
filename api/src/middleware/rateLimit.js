@@ -16,6 +16,7 @@ async function buildStore(prefix) {
 async function createLimiters() {
   const loginStore = await buildStore("rl:login:");
   const apiStore = await buildStore("rl:api:");
+  const freshStore = await buildStore("rl:fresh:");
 
   if (!loginStore) {
     logger.warn(
@@ -61,7 +62,25 @@ async function createLimiters() {
     keyGenerator: (req) => req.ip,
   });
 
-  return { loginLimiter, apiLimiter };
+  // Ручное обновление (`?fresh=1`) всегда идёт в upstream, минуя кеш.
+  // Ограничиваем его отдельно по пользователю, чтобы один клиент не мог
+  // бесконечно нагружать внешний API.
+  const freshLimiter = rateLimit({
+    store: freshStore,
+    windowMs: 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    passOnStoreError: true,
+    message: {
+      success: false,
+      code: "RATE_LIMITED",
+      message: "Too many refresh requests",
+    },
+    keyGenerator: (req) => req.user?.username || req.user?.sub || req.ip,
+  });
+
+  return { loginLimiter, apiLimiter, freshLimiter };
 }
 
 module.exports = { createLimiters };

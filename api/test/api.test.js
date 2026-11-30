@@ -243,6 +243,22 @@ it("maps upstream 404 to 404", async () => {
   upstreamStatus = 200;
 });
 
+it("rate-limits force refresh requests per user", async () => {
+  for (let i = 0; i < 20; i += 1) {
+    const res = await request(app)
+      .get("/api/update?fresh=1")
+      .set("Authorization", `Bearer ${signAccess()}`);
+    assert.equal(res.status, 200);
+  }
+
+  const limited = await request(app)
+    .get("/api/update?fresh=1")
+    .set("Authorization", `Bearer ${signAccess()}`);
+
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.code, "RATE_LIMITED");
+});
+
 it("maps upstream auth errors and server errors to 502", async () => {
   upstreamStatus = 401;
   let res = await request(app)

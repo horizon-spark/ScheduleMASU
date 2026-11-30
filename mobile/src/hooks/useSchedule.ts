@@ -38,6 +38,9 @@ import { makeGroupSubject, sameSubject } from "../utils/subjects";
 
 type PagerRef = React.RefObject<{ setPage: (i: number) => void } | null>;
 
+/** Не чаще одного ручного обновления за 10 секунд. */
+const MANUAL_REFRESH_COOLDOWN_MS = 10_000;
+
 function fetchSubjectSchedule(
   subject: ScheduleSubject,
   start: string,
@@ -80,6 +83,7 @@ export function useSchedule(pagerRef: PagerRef) {
   const requestSeq = useRef(0);
   const inFlightCountRef = useRef(0);
   const isRefreshInFlightRef = useRef(false);
+  const lastManualRefreshAtRef = useRef(0);
   const wasOfflineRef = useRef(isOffline);
 
   useEffect(() => {
@@ -402,6 +406,12 @@ export function useSchedule(pagerRef: PagerRef) {
     const current = subjectRef.current;
     if (!current || isRefreshInFlightRef.current) return;
 
+    const now = Date.now();
+    if (now - lastManualRefreshAtRef.current < MANUAL_REFRESH_COOLDOWN_MS) {
+      return;
+    }
+
+    lastManualRefreshAtRef.current = now;
     isRefreshInFlightRef.current = true;
     setIsRefreshing(true);
     void loadWeek(current, weekStartRef.current, { force: true }).finally(() => {

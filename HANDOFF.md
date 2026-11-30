@@ -91,6 +91,7 @@ src/app/
   - свежесть клиентского кеша — 10 минут;
   - stale-while-revalidate;
   - pull-to-refresh с `?fresh=1`;
+  - ручное обновление не чаще одного раза в 10 секунд (клиентский кулдаун);
   - ревалидация при фокусе вкладки, возврате из фона и восстановлении сети;
   - `withRetry` на GET-запросах: первая попытка + один повтор;
   - повторяются network/timeout/408/502/503/504, не повторяются 4xx/429/отмена;
@@ -211,6 +212,8 @@ policy. Web-экспорт после QA-правок проходит:
 - `GET /health` — liveness.
 - `GET /ready` — Redis + LDAP.
 - Redis-кеш, rate-limit, helmet, CORS, pino.
+- Rate-limit: `/api` — 1000 запросов/мин на IP; `?fresh=1` — 20 запросов/мин
+  на пользователя (ключ `username`), чтобы ручное обновление не спамило upstream.
 
 ### Кеш и stale-if-error
 
@@ -237,7 +240,7 @@ policy. Web-экспорт после QA-правок проходит:
 cd api
 npm ci
 npm run lint
-npm test                 # node:test + supertest, 24 теста
+npm test                 # node:test + supertest, 25 тестов
 npm audit --omit=dev --audit-level=high
 ```
 
