@@ -126,6 +126,9 @@ src/app/
 - Логотипы: `mobile/assets/images/brand/`.
 - Цветной логотип используется на белом, белый — на фирменном синем.
 - Иконка/adaptive icon/splash/favicon пересобраны из официального SVG.
+- Splash использует `assets/images/splash-logo.png`: квадратный прозрачный
+  холст с логотипом по центру, чтобы Android 12+ не обрезал широкий логотип
+  системной маской.
 - `app.json`: iOS icon теперь `./assets/images/icon.png`.
 
 ### Доступность и адаптивность
