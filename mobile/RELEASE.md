@@ -37,7 +37,7 @@
 
 | Переменная | development | preview | production |
 |---|---|---|---|
-| `EXPO_PUBLIC_API_BASE_URL` | адрес прокси | `https://srv-project.mspu.edu.ru/api` (HTTP — только пока TLS не установлен) | **обязательно `https://…/api`** |
+| `EXPO_PUBLIC_API_BASE_URL` | адрес прокси | `https://srv-project.mauniver.ru/api` (HTTP — только пока TLS не установлен) | **обязательно `https://…/api`** |
 | `EXPO_PUBLIC_ALLOW_HTTP` | не задавать | `1` только для HTTP-fallback; после установки TLS не задавать | не задавать |
 | `APP_VARIANT` | задаётся в `eas.json` | задаётся в `eas.json` | задаётся в `eas.json` |
 
@@ -70,7 +70,7 @@ Production-приложение обязано ходить только по HT
 Текущий тестовый контур:
 
 ```text
-EXPO_PUBLIC_API_BASE_URL=https://srv-project.mspu.edu.ru/api
+EXPO_PUBLIC_API_BASE_URL=https://srv-project.mauniver.ru/api
 ```
 
 Домен и сервер доступны только из сети университета, сертификат — корпоративный

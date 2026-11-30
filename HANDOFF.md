@@ -19,7 +19,7 @@
   собираются и публикуются в GHCR.
 - Сервер: настроен pull-деплой через systemd; последний успешный деплой после
   фикса `b5b0643` нужно подтвердить через `journalctl` (см. раздел 6).
-- TLS: домен `srv-project.mspu.edu.ru` резолвится в `10.1.3.62`; сервер пока
+- TLS: домен `srv-project.mauniver.ru` резолвится в `10.1.3.62`; сервер пока
   работает по HTTP (443 закрыт), доступ только из сети университета.
   Корпоративный PEM-сертификат получен, но ещё не установлен.
 - RuStore: **сборка не делалась**, package name и ключ подписи не финализированы.
@@ -363,7 +363,7 @@ systemctl list-timers schedulemasu-deploy.timer
 ### P3 — после/по желанию
 
 - TLS: установить полученный корпоративный сертификат на
-  `srv-project.mspu.edu.ru` через `api/scripts/install-tls-cert.sh`, включить
+  `srv-project.mauniver.ru` через `api/scripts/install-tls-cert.sh`, включить
   `docker-compose.tls.yml` в `COMPOSE_FILES`, проверить доверие CA на тестовых
   устройствах. Внешний доступ и Let's Encrypt не планируются.
 - Мониторинг `/health`/`/ready`, алерты, ротация логов Docker.

@@ -89,7 +89,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose
 
 Текущая схема:
 
-- домен — `srv-project.mspu.edu.ru`;
+- домен — `srv-project.mauniver.ru`;
 - сертификат — корпоративный CA университета;
 - сервер доступен только из сети университета, порты 80/443 наружу не
   проброшены;
@@ -101,25 +101,25 @@ TLS включается оверлеем: базовый `docker-compose.yml` �
 
 ### 1. DNS
 
-Во внутренней DNS-зоне `mspu.edu.ru` должна быть A-запись:
+Во внутренней DNS-зоне `mauniver.ru` должна быть A-запись:
 
 ```text
-srv-project.mspu.edu.ru -> <внутренний IP сервера>
+srv-project.mauniver.ru -> <внутренний IP сервера>
 ```
 
 Проверьте с сервера и с тестового телефона:
 
 ```bash
-getent hosts srv-project.mspu.edu.ru
+getent hosts srv-project.mauniver.ru
 # или
-nslookup srv-project.mspu.edu.ru
+nslookup srv-project.mauniver.ru
 ```
 
 Пока записи нет, HTTPS работать не будет: клиент не сможет разрешить имя.
 
 ### 2. Сертификат от корпоративного CA
 
-Запросите сертификат на `srv-project.mspu.edu.ru` (CN и SAN должны содержать
+Запросите сертификат на `srv-project.mauniver.ru` (CN и SAN должны содержать
 это имя). Нужны два файла:
 
 - `fullchain.pem` — листовой сертификат + промежуточные CA, без корневого;
@@ -192,12 +192,12 @@ sudo ufw allow 443/tcp
 С сервера и с тестового устройства в сети университета:
 
 ```bash
-curl -I http://srv-project.mspu.edu.ru/health   # 301 → https
-curl https://srv-project.mspu.edu.ru/health
-curl https://srv-project.mspu.edu.ru/ready
+curl -I http://srv-project.mauniver.ru/health   # 301 → https
+curl https://srv-project.mauniver.ru/health
+curl https://srv-project.mauniver.ru/ready
 
-openssl s_client -connect srv-project.mspu.edu.ru:443 \
-  -servername srv-project.mspu.edu.ru \
+openssl s_client -connect srv-project.mauniver.ru:443 \
+  -servername srv-project.mauniver.ru \
   -CAfile /path/ca-root.pem </dev/null
 ```
 
@@ -243,7 +243,7 @@ docker compose -f docker-compose.yml -f docker-compose.tls.yml exec nginx nginx 
 сертификат (только для тестов, не для приложения):
 
 ```bash
-./scripts/generate-self-signed-cert.sh srv-project.mspu.edu.ru <внутренний-IP>
+./scripts/generate-self-signed-cert.sh srv-project.mauniver.ru <внутренний-IP>
 ```
 
 Для проверки конфигурации без запуска:
