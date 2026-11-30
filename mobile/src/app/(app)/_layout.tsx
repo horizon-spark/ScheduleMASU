@@ -1,7 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View, type ColorValue } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ColorValue,
+} from "react-native";
 import { OfflineBanner } from "../../components/OfflineBanner";
 import {
   colors,
@@ -34,6 +40,41 @@ export default function AppLayout() {
           },
           tabBarItemStyle: {
             paddingVertical: 2,
+          },
+          // Убираем серый Android-ripple при нажатии на вкладку, сохраняя
+          // штатную иконку, подпись и активные цвета.
+          tabBarButton: (props) => {
+            const {
+              children,
+              style,
+              onPress,
+              onLongPress,
+              accessibilityLabel,
+              testID,
+              role,
+            } = props;
+            const ariaSelected = props["aria-selected"];
+
+            return (
+              <Pressable
+                onPress={onPress}
+                onLongPress={onLongPress}
+                accessibilityRole="button"
+                accessibilityLabel={accessibilityLabel}
+                accessibilityState={
+                  ariaSelected === true ? { selected: true } : undefined
+                }
+                testID={testID}
+                role={role}
+                style={style}
+                android_ripple={{
+                  color: "transparent",
+                  borderless: true,
+                }}
+              >
+                {children}
+              </Pressable>
+            );
           },
         }}
       >
@@ -79,14 +120,6 @@ export default function AppLayout() {
                 color={toIconColor(color)}
               />
             ),
-          }}
-        />
-        <Tabs.Screen
-          name="about"
-          options={{
-            href: null,
-            title: "О приложении",
-            tabBarStyle: { display: "none" },
           }}
         />
         <Tabs.Screen

@@ -49,7 +49,7 @@ export function ScheduleHeader({ subject, onPressSubject }: Props) {
               <Text
                 maxFontSizeMultiplier={fontScaleCaps.text}
                 style={styles.title}
-                numberOfLines={1}
+                numberOfLines={2}
               >
                 {title}
               </Text>
@@ -57,7 +57,7 @@ export function ScheduleHeader({ subject, onPressSubject }: Props) {
                 <Text
                   maxFontSizeMultiplier={fontScaleCaps.text}
                   style={styles.subtitle}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {subtitle}
                 </Text>

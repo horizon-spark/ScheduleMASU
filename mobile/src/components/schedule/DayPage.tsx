@@ -1,5 +1,6 @@
 // src/components/schedule/DayPage.tsx
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import {
   Pressable,
   RefreshControl,
@@ -29,6 +30,10 @@ export function DayPage({
   onRefresh,
   update,
 }: Props) {
+  // Pull-to-refresh подключаем только когда список уже находится в самом верху.
+  // Так жест «прокрутить вверх из середины» не превращается в обновление.
+  const [isAtTop, setIsAtTop] = useState(true);
+
   return (
     <View style={styles.page}>
       <ScrollView
@@ -39,13 +44,20 @@ export function DayPage({
         ]}
         showsVerticalScrollIndicator={false}
         alwaysBounceVertical
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          const nextAtTop = event.nativeEvent.contentOffset.y <= 0;
+          if (nextAtTop !== isAtTop) setIsAtTop(nextAtTop);
+        }}
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
+          isAtTop ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          ) : undefined
         }
       >
         {lessons.length === 0 ? (

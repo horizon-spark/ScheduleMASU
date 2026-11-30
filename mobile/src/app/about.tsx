@@ -18,7 +18,7 @@ import {
   fonts,
   radii,
   spacing,
-} from "../../constants/theme";
+} from "../constants/theme";
 
 const SUPPORT_EMAIL = "mauverse@mauniver.ru";
 
@@ -71,7 +71,7 @@ export default function AboutScreen() {
         <View style={styles.hero}>
           <View style={styles.brandPlate}>
             <Image
-              source={require("../../../assets/images/brand/logo-full.png")}
+              source={require("../../assets/images/brand/logo-full.png")}
               style={styles.brandLogo}
               resizeMode="contain"
               accessibilityLabel="Мурманский арктический университет"
