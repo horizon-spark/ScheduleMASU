@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "MAUverse",
-    "slug": "mauverse",
+    "slug": "ScheduleMASU",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -45,7 +45,10 @@
           "android": {
             "usesCleartextTraffic": true,
             "enableProguardInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "buildArchs": ["arm64-v8a", "armeabi-v7a"],
+            "useLegacyPackaging": true,
+            "enablePngCrunchInReleaseBuilds": true
           }
         }
       ]
