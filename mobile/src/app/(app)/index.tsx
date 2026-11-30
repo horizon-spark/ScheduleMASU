@@ -27,12 +27,9 @@ import {
   typography,
 } from "../../constants/theme";
 import { useSchedule } from "../../hooks/useSchedule";
-import { getSwipeTargetPage } from "../../utils/scheduleSwipe";
 
 export default function ScheduleScreen() {
   const pagerRef = useRef<PagerView>(null);
-  const dragStartPageRef = useRef(0);
-  const isUserDraggingRef = useRef(false);
   const router = useRouter();
   const [isPickerVisible, setIsPickerVisible] = useState(false);
   const [pickerTab, setPickerTab] = useState<SubjectPickerTab | undefined>();
@@ -103,10 +100,7 @@ export default function ScheduleScreen() {
           <DayTabs
             weekStart={weekStart}
             currentPage={currentPage}
-            onSelect={(i) => {
-              setCurrentPage(i);
-              pagerRef.current?.setPage(i);
-            }}
+            onSelect={(i) => pagerRef.current?.setPage(i)}
           />
 
           {(isStale || (error && schedule.length > 0)) && !isWeekLoading ? (
@@ -135,29 +129,6 @@ export default function ScheduleScreen() {
               style={styles.pager}
               initialPage={initialPage}
               onPageSelected={(e) => setCurrentPage(e.nativeEvent.position)}
-              onPageScrollStateChanged={(e) => {
-                const state = e.nativeEvent.pageScrollState;
-                if (state === "dragging") {
-                  // Запоминаем день, с которого начался жест: подсветку
-                  // в панели меняем уже в процессе свайпа, а не после settle.
-                  dragStartPageRef.current = currentPage;
-                  isUserDraggingRef.current = true;
-                } else if (state === "idle") {
-                  isUserDraggingRef.current = false;
-                }
-              }}
-              onPageScroll={(e) => {
-                if (!isUserDraggingRef.current) return;
-
-                const next = getSwipeTargetPage({
-                  startPage: dragStartPageRef.current,
-                  position: e.nativeEvent.position,
-                  offset: e.nativeEvent.offset,
-                  lastPage: WEEKDAYS_COUNT - 1,
-                });
-
-                if (next !== currentPage) setCurrentPage(next);
-              }}
             >
               {DAYS_RU.slice(0, WEEKDAYS_COUNT).map((day) => (
                 <DayPage
