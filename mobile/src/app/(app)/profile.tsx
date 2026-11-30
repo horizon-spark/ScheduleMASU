@@ -43,7 +43,7 @@ function getInitials(name?: string | null, username?: string | null): string {
 }
 
 export default function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, accessToken } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -88,6 +88,16 @@ export default function ProfileScreen() {
       },
     ]);
   };
+
+  // Пока RootNavigator переключает на логин после signOut, не показываем
+  // профиль с пустыми user/выбором — иначе он мигает на секунду.
+  if (!accessToken) {
+    return (
+      <View style={[styles.container, styles.authPlaceholder]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
 
   const header = (
     <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
@@ -252,6 +262,10 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  authPlaceholder: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
   header: {
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
