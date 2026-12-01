@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "MAUverse",
+    "name": "ScheduleMASU",
     "slug": "ScheduleMASU",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mauverse",
+    "scheme": "schedulemasu",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/images/icon.png"

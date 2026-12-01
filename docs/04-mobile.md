@@ -534,7 +534,7 @@ type ScheduleSubject =
 ### О приложении (`about.tsx`)
 
 - Логотип, название, версия и номер сборки.
-- Поддержка: `mauverse@mauniver.ru`.
+- Поддержка: `schedulemasu@mauniver.ru`.
 - Краткая политика конфиденциальности.
 - Кнопка «Назад» с fallback на профиль, если истории нет.
 
@@ -645,10 +645,10 @@ type ScheduleSubject =
 
 | Поле | Значение |
 |---|---|
-| `name` | `MAUverse` (историческое имя клиента) |
+| `name` | `ScheduleMASU` |
 | `slug` | `ScheduleMASU` |
 | `version` | `1.0.0` |
-| `scheme` | `mauverse` |
+| `scheme` | `schedulemasu` |
 | `orientation` | `portrait` |
 | `userInterfaceStyle` | `light` |
 | `android.package` | `com.horizon_spark.ScheduleMASU` (рабочее, не финальное) |
@@ -705,5 +705,3 @@ type ScheduleSubject =
 - `setup` остаётся скрытым маршрутом; текущий CTA ведёт в профиль.
 - `expiresIn` от API не используется.
 - iOS-релиз не входит в текущий scope.
-- Название `MAUverse` в `app.json` и интерфейсе — историческое; MAUverse как
-  личный кабинет развивается отдельно.

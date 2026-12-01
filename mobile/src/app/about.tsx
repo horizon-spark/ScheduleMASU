@@ -20,7 +20,7 @@ import {
   spacing,
 } from "../constants/theme";
 
-const SUPPORT_EMAIL = "mauverse@mauniver.ru";
+const SUPPORT_EMAIL = "schedulemasu@mauniver.ru";
 
 export default function AboutScreen() {
   const router = useRouter();
@@ -75,7 +75,7 @@ export default function AboutScreen() {
             resizeMode="contain"
             accessibilityLabel="Мурманский арктический университет"
           />
-          <Text style={styles.name}>MAUverse</Text>
+          <Text style={styles.name}>ScheduleMASU</Text>
           <Text style={styles.version}>
             Версия {version}
             {build ? ` · сборка ${build}` : ""}

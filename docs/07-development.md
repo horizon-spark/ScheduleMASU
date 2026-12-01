@@ -291,7 +291,7 @@ CI использует Node 24 и кеш npm по lock-файлам пакет�
 
 Коротко:
 
-1. Решить package name: обновление старого `com.pmi.mauverse2` или новое
+1. Решить package name: обновление существующего приложения или новое
    приложение.
 2. Настроить EAS credentials и production env.
 3. Собрать production APK:

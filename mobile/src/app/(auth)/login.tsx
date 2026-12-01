@@ -120,7 +120,7 @@ export default function LoginScreen() {
               resizeMode="contain"
               accessibilityLabel="Мурманский арктический университет"
             />
-            <Text style={styles.title}>MAUverse</Text>
+            <Text style={styles.title}>ScheduleMASU</Text>
             <Text style={styles.subtitle}>
               Расписание Мурманского арктического университета
             </Text>

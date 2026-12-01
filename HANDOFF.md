@@ -1,4 +1,4 @@
-# HANDOFF — ScheduleMASU / MAUverse
+# HANDOFF — ScheduleMASU
 
 Обновлено: **2026-12-01**
 
@@ -32,7 +32,7 @@
 
 | Папка | Что это |
 |---|---|
-| `mobile/` | Expo SDK 58 / React Native 0.88 / Expo Router — приложение ScheduleMASU (историческое имя клиента — MAUverse) |
+| `mobile/` | Expo SDK 58 / React Native 0.88 / Expo Router — приложение ScheduleMASU |
 | `api/` | Express-прокси: LDAP-вход, JWT, Redis-кеш, прокси расписания |
 
 Документация:
@@ -385,7 +385,7 @@ systemctl list-timers schedulemasu-deploy.timer
 ### P2 — перед RuStore
 
 - Решить package name:
-  - обновление старого `com.pmi.mauverse2` (нужен ключ подписи и versionCode);
+  - обновление старого приложения (нужен ключ подписи и versionCode);
   - или новое приложение (согласовать снятие/переименование старого).
 - Текущий package `com.horizon_spark.ScheduleMASU` — рабочее, не финальное.
 - Настроить EAS credentials, versionCode, production env.
