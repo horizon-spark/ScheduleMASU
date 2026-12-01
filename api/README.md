@@ -85,6 +85,16 @@ curl http://127.0.0.1/health
 docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.tls.yml up -d --build
 ```
 
+### Redis и логи
+
+- Redis хранит refresh-токены, rate-limit и stale-кэш в named volume
+  `schedulemasu-redis-data`. AOF включён (`--appendonly yes --appendfsync
+  everysec`), поэтому данные переживают перезапуск контейнера и хоста.
+- Для `api`, `nginx` и `redis` включена ротация json-file: `10 MB × 3` файла
+  на сервис.
+- При первом деплое с volume Redis пересоздаётся: текущие сессии сбрасываются,
+  пользователям нужно войти заново. Последующие перезапуски данные сохраняют.
+
 ## TLS (внутренний контур)
 
 Текущая схема:
@@ -378,4 +388,5 @@ docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
   добавляет nginx в TLS-оверлее.
 - При повторном использовании уже ротированного refresh-токена отзываются
   все refresh-сессии пользователя, а не только подозрительный jti.
-- Логи не содержат токенов и паролей; для production настройте ротацию/сбор логов Docker.
+- Логи не содержат токенов и паролей; json-file ограничен `10 MB × 3` на сервис
+  (см. раздел «Redis и логи»).

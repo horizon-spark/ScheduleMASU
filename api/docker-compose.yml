@@ -3,6 +3,16 @@ services:
     image: redis:7-alpine
     container_name: ldap-redis
     restart: unless-stopped
+    # AOF переживает перезапуск контейнера и хоста: refresh-токены,
+    # rate-limit и stale-кэш не теряются.
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - redis-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - app-network
     healthcheck:
@@ -20,6 +30,11 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     expose:
       - "3000"
     depends_on:
@@ -43,6 +58,11 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       api:
         condition: service_healthy
@@ -52,3 +72,8 @@ services:
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  # Фиксированное имя, чтобы данные было проще найти и забэкапить.
+  redis-data:
+    name: schedulemasu-redis-data

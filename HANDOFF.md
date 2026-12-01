@@ -1,6 +1,6 @@
 # HANDOFF — ScheduleMASU / MAUverse
 
-Обновлено: **2026-11-27**
+Обновлено: **2026-12-01**
 
 Репозиторий: <https://github.com/horizon-spark/ScheduleMASU>
 
@@ -335,6 +335,9 @@ systemctl list-timers schedulemasu-deploy.timer
 
 ## 6. Последние важные изменения
 
+- 2026-12-01 — Redis persistence: AOF + named volume
+  `schedulemasu-redis-data`; ротация Docker-логов `10 MB × 3` для api, nginx и
+  redis.
 - 2026-11-27 — QA-полировка mobile: масштаб шрифтов и tab bar, safe area,
   контраст, accessibility-подписи, модалки edge-to-edge, защита от гонок в
   выборе группы.
@@ -392,7 +395,7 @@ systemctl list-timers schedulemasu-deploy.timer
   `srv-project.mauniver.ru` через `api/scripts/install-tls-cert.sh`, включить
   `docker-compose.tls.yml` в `COMPOSE_FILES`, проверить доверие CA на тестовых
   устройствах. Внешний доступ и Let's Encrypt не планируются.
-- Мониторинг `/health`/`/ready`, алерты, ротация логов Docker.
+- Мониторинг `/health`/`/ready` и алерты (ротация логов Docker уже настроена).
 - Бэкап `.env`, сертификатов и ключей подписи.
 - Crash-reporting/аналитика, OTA (`expo-updates`) — по решению.
 - Тёмная тема, дополнительная accessibility-полировка.
@@ -409,6 +412,9 @@ systemctl list-timers schedulemasu-deploy.timer
   «Настроить группу».
 - Stale-if-error работает только при доступном Redis и наличии прошлого
   успешного ответа. При самом первом входе кеша нет.
+- При первом деплое с Redis volume контейнер Redis пересоздаётся и текущие
+  сессии сбрасываются — пользователям нужно войти заново. Дальше AOF сохраняет
+  refresh-токены, rate-limit и stale-кэш между перезапусками.
 - Автоматического rollback при неудачном health-check нет: deploy падает, старые
   контейнеры/образы нужно откатывать вручную.
 - TLS будет доступен только из сети университета: внешние порты 80/443 не
