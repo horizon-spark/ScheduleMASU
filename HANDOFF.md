@@ -32,11 +32,13 @@
 
 | Папка | Что это |
 |---|---|
-| `mobile/` | Expo SDK 58 / React Native 0.88 / Expo Router — приложение MAUverse |
+| `mobile/` | Expo SDK 58 / React Native 0.88 / Expo Router — приложение ScheduleMASU (историческое имя клиента — MAUverse) |
 | `api/` | Express-прокси: LDAP-вход, JWT, Redis-кеш, прокси расписания |
 
 Документация:
 
+- `docs/README.md` — подробная документация: архитектура, API, клиент,
+  безопасность, деплой;
 - `README.md` — общая установка и запуск;
 - `mobile/README.md` — мобильный клиент;
 - `mobile/RELEASE.md` — RuStore/EAS;

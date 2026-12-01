@@ -1,11 +1,17 @@
 # ScheduleMASU
 
-Монорепозиторий MAUverse: мобильное приложение университета и API-прокси для него.
+Монорепозиторий ScheduleMASU: мобильное приложение расписания МАУ и API-прокси
+для него. В коде и интерфейсе клиент местами ещё называется MAUverse — это
+историческое имя; MAUverse как будущий личный кабинет студента развивается
+отдельно.
+
+Подробная документация: [docs/README.md](./docs/README.md).
 
 | Папка | Что это | Документация |
 |---|---|---|
 | [`mobile/`](./mobile) | Expo-клиент (Expo SDK 58, React Native, Expo Router) | [mobile/README.md](./mobile/README.md), [mobile/RELEASE.md](./mobile/RELEASE.md) |
 | [`api/`](./api) | Express API: LDAP-авторизация и прокси расписания | [api/README.md](./api/README.md) |
+| [`docs/`](./docs) | Подробная документация: архитектура, API, клиент, безопасность, деплой | [docs/README.md](./docs/README.md) |
 
 ## Требования
 
