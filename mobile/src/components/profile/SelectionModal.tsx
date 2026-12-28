@@ -2,7 +2,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import {
   FlatList,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -16,6 +15,7 @@ import {
   spacing,
   typography,
 } from "../../constants/theme";
+import { AppModal } from "../AppModal";
 
 type Props<T> = {
   visible: boolean;
@@ -39,7 +39,7 @@ export function SelectionModal<T>({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="slide"
@@ -99,7 +99,7 @@ export function SelectionModal<T>({
           />
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -114,6 +114,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.overlay,
   },
   sheet: {
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
     maxHeight: "80%",
     backgroundColor: colors.surface,
     borderTopLeftRadius: radii.xl,

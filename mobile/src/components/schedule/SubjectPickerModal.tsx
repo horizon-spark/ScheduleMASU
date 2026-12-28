@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -27,6 +26,7 @@ import {
   spacing,
 } from "../../constants/theme";
 import type { ScheduleSubject } from "../../types/schedule";
+import { AppModal } from "../AppModal";
 import { describeRequestError, getErrorSummary } from "../../utils/apiError";
 import {
   makeGroupSubject,
@@ -76,7 +76,7 @@ export function SubjectPickerModal({
   // поэтому начальный tab всегда соответствует активному субъекту.
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="slide"
@@ -149,7 +149,7 @@ export function SubjectPickerModal({
           </View>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -663,6 +663,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.overlay,
   },
   sheet: {
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
     height: "82%",
     backgroundColor: colors.surface,
     borderTopLeftRadius: 20,

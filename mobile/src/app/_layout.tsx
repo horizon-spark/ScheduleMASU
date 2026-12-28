@@ -6,11 +6,19 @@ import { Montserrat_600SemiBold } from "@expo-google-fonts/montserrat/600SemiBol
 import { Montserrat_700Bold } from "@expo-google-fonts/montserrat/700Bold";
 import { OpenSans_400Regular } from "@expo-google-fonts/open-sans/400Regular";
 import { OpenSans_600SemiBold } from "@expo-google-fonts/open-sans/600SemiBold";
-import { useEffect } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { AppErrorBoundary } from "../components/AppErrorBoundary";
+import { colors } from "../constants/theme";
+import { ModalHostContext } from "../context/ModalHostContext";
 import { NetworkStatusProvider } from "../context/NetworkStatusContext";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { getWebFrameLayout } from "../utils/webFrame";
 
 // Держим native splash, пока восстанавливаем сохранённую сессию.
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -70,6 +78,12 @@ export default function RootLayout() {
     OpenSans_400Regular,
     OpenSans_600SemiBold,
   });
+  const { width, height } = useWindowDimensions();
+  const webFrame = Platform.OS === "web" ? getWebFrameLayout(width, height) : null;
+  const [modalHost, setModalHost] = useState<HTMLElement | null>(null);
+  const modalHostRef = useCallback((node: unknown) => {
+    setModalHost((node as HTMLElement | null) ?? null);
+  }, []);
 
   useEffect(() => {
     if (fontError) {
@@ -86,12 +100,53 @@ export default function RootLayout() {
     <AppErrorBoundary>
       <NetworkStatusProvider>
         <AuthProvider>
-          {/* В web-демо на десктопе центрируем приложение в телефонной колонке. */}
-          <View style={styles.root}>
-            <View style={styles.shell}>
-              <RootNavigator />
+          <ModalHostContext.Provider value={modalHost}>
+            {/* В web-демо на широких экранах показываем приложение в рамке
+                телефона; на телефонных/узких — на весь экран. */}
+            <View style={[styles.root, webFrame?.framed && styles.webRoot]}>
+              {webFrame?.framed ? (
+                <View
+                  style={[
+                    styles.deviceFrame,
+                    {
+                      width: webFrame.frame.width,
+                      height: webFrame.frame.height,
+                      padding: webFrame.frame.padding,
+                      borderRadius: webFrame.frame.borderRadius,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.shell,
+                      styles.webShell,
+                      { borderRadius: webFrame.frame.screenBorderRadius },
+                    ]}
+                  >
+                    <RootNavigator />
+                    {Platform.OS === "web" ? (
+                      <View
+                        ref={modalHostRef}
+                        pointerEvents="box-none"
+                        style={styles.modalHost}
+                      />
+                    ) : null}
+                  </View>
+                </View>
+              ) : (
+                <View style={[styles.shell, Platform.OS === "web" && styles.webFullscreenShell]}>
+                  <RootNavigator />
+                  {Platform.OS === "web" ? (
+                    <View
+                      ref={modalHostRef}
+                      pointerEvents="box-none"
+                      style={styles.modalHost}
+                    />
+                  ) : null}
+                </View>
+              )}
             </View>
-          </View>
+          </ModalHostContext.Provider>
         </AuthProvider>
       </NetworkStatusProvider>
     </AppErrorBoundary>
@@ -101,19 +156,38 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    ...(Platform.OS === "web"
-      ? { backgroundColor: "#e7edf5", alignItems: "center" }
-      : null),
+    backgroundColor: colors.background,
+  },
+  webRoot: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#DCE7F5",
+  },
+  deviceFrame: {
+    backgroundColor: "#0F172A",
+    boxShadow:
+      "0 28px 64px rgba(15, 40, 80, 0.30), 0 4px 16px rgba(15, 40, 80, 0.18)",
   },
   shell: {
     flex: 1,
     width: "100%",
-    ...(Platform.OS === "web"
-      ? {
-          maxWidth: 480,
-          backgroundColor: "#f2f2f2",
-          boxShadow: "0 0 40px rgba(15, 40, 80, 0.14)",
-        }
-      : null),
+  },
+  webShell: {
+    position: "relative",
+    overflow: "hidden",
+    backgroundColor: colors.background,
+  },
+  webFullscreenShell: {
+    position: "relative",
+    overflow: "hidden",
+    backgroundColor: colors.background,
+  },
+  modalHost: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 1000,
   },
 });

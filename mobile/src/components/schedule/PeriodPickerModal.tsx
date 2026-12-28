@@ -3,13 +3,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import {
   FlatList,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppModal } from "../AppModal";
 import {
   formatWeekRange,
   getInitialSchedulePosition,
@@ -52,7 +52,7 @@ export function PeriodPickerModal({
   }, [weeks, selectedWeek]);
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="slide"
@@ -165,7 +165,7 @@ export function PeriodPickerModal({
           </View>
         ) : null}
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
@@ -180,6 +180,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.overlay,
   },
   sheet: {
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
     height: "72%",
     backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
