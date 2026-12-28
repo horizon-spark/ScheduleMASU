@@ -23,7 +23,8 @@
 | [03-api.md](./03-api.md) | Полный справочник API: эндпоинты, ошибки, кеш, лимиты, env |
 | [04-mobile.md](./04-mobile.md) | Устройство мобильного клиента: навигация, состояние, кеш, UI |
 | [05-security.md](./05-security.md) | Модель безопасности, токены, LDAP, угрозы и ограничения |
-| [06-deployment.md](./06-deployment.md) | Docker, TLS, CI/CD, pull-деплой, эксплуатация |
+| [06-deployment.md](./06-deployment.md) | Docker, TLS, CI/CD, pull-деплой, эксплуатация, публичное демо |
+| [deploy/public/README.md](../deploy/public/README.md) | Публикация web-демо и API на поддомене через edge Caddy (`infra`) |
 | [07-development.md](./07-development.md) | Локальная разработка, тесты, соглашения, troubleshooting |
 | [08-decisions.md](./08-decisions.md) | Принятые решения, компромиссы и известные ограничения |
 
@@ -84,7 +85,7 @@ npx expo start
 | React Native | 0.88.1 |
 | React | 19.3.0 |
 | TypeScript | strict |
-| API-тесты | 25 тестов, `node:test` + `supertest` |
+| API-тесты | 30 тестов, `node:test` + `supertest` |
 | Мобильные тесты | 40 тестов, Vitest |
 | CI | GitHub Actions: lint, tests, typecheck, audit, Docker images |
 | Деплой | Pull-модель: сервер сам забирает образы из GHCR по systemd-таймеру |

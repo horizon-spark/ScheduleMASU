@@ -3,10 +3,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import PagerView from "react-native-pager-view";
 import { DayPage } from "../../components/schedule/DayPage";
 import { DayTabs } from "../../components/schedule/DayTabs";
 import { PeriodPickerModal } from "../../components/schedule/PeriodPickerModal";
+import {
+  SchedulePager,
+  type SchedulePagerHandle,
+} from "../../components/schedule/SchedulePager";
 import { ScheduleHeader } from "../../components/schedule/ScheduleHeader";
 import { ScheduleSkeleton } from "../../components/schedule/ScheduleSkeleton";
 import {
@@ -29,7 +32,7 @@ import {
 import { useSchedule } from "../../hooks/useSchedule";
 
 export default function ScheduleScreen() {
-  const pagerRef = useRef<PagerView>(null);
+  const pagerRef = useRef<SchedulePagerHandle>(null);
   const router = useRouter();
   const [isPickerVisible, setIsPickerVisible] = useState(false);
   const [pickerTab, setPickerTab] = useState<SubjectPickerTab | undefined>();
@@ -124,11 +127,11 @@ export default function ScheduleScreen() {
           ) : null}
 
           <View style={styles.pagerContainer}>
-            <PagerView
+            <SchedulePager
               ref={pagerRef}
               style={styles.pager}
               initialPage={initialPage}
-              onPageSelected={(e) => setCurrentPage(e.nativeEvent.position)}
+              onPageSelected={(position) => setCurrentPage(position)}
             >
               {DAYS_RU.slice(0, WEEKDAYS_COUNT).map((day) => (
                 <DayPage
@@ -140,7 +143,7 @@ export default function ScheduleScreen() {
                   update={update}
                 />
               ))}
-            </PagerView>
+            </SchedulePager>
 
             {isWeekLoading || (isRefreshing && schedule.length === 0) ? (
               <View style={styles.loadingOverlay}>

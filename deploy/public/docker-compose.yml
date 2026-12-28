@@ -1,0 +1,100 @@
+# Публичный стек для витрины в резюме: Redis + API + web-демо.
+# Наружу порты не публикуются: web подключается к внешней сети edge
+# (её создаёт infra Caddy) с уникальным alias schedulemasu-web.
+# API и Redis доступны только во внутренней сети проекта; web-nginx
+# проксирует /api, /health и /ready в api:3000.
+#
+# Запуск из корня репозитория (сеть edge должна существовать):
+#   docker compose --env-file deploy/public/.env -f deploy/public/docker-compose.yml up -d
+name: schedulemasu
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: schedulemasu-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    mem_limit: 128m
+    volumes:
+      - redis-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    image: ${API_IMAGE:-ghcr.io/horizon-spark/schedulemasu-api:latest}
+    build:
+      context: ../../api
+      dockerfile: Dockerfile
+    container_name: schedulemasu-api
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file:
+      - ../../api/.env
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  web:
+    image: ${WEB_IMAGE:-ghcr.io/horizon-spark/schedulemasu-web:latest}
+    build:
+      context: ../../mobile
+      dockerfile: Dockerfile.web
+      args:
+        EXPO_PUBLIC_API_BASE_URL: /api
+        EXPO_PUBLIC_DEMO_MODE: "1"
+    container_name: schedulemasu-web
+    restart: unless-stopped
+    mem_limit: 64m
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      internal: {}
+      edge:
+        aliases:
+          - schedulemasu-web
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  internal:
+    driver: bridge
+  edge:
+    external: true
+    name: edge
+
+volumes:
+  redis-data:
+    name: schedulemasu-redis-data

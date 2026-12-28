@@ -492,7 +492,28 @@ RuStore.
 | `expo export` падает | Для production-экспорта нужен HTTPS-адрес API. |
 | `systemctl` запускает старый deploy-скрипт | Переустановите `/usr/local/bin/schedulemasu-deploy`. |
 
-## 6.16. Чек-лист деплоя
+## 6.16. Публичное демо для резюме (edge Caddy из infra + поддомен)
+
+Внутренний контур с Nginx и корпоративным TLS остаётся без изменений. Для
+публичной витрины добавлен отдельный стек:
+
+- `deploy/public/docker-compose.yml` — Redis, API и web-сборка Expo-клиента;
+  порты на хост не публикуются, `web` подключается к внешней сети `edge` с
+  уникальным alias `schedulemasu-web`, а `api` и `redis` остаются во внутренней
+  сети проекта. Лимиты памяти: `api` 256 МБ, `web` 64 МБ, `redis` 128 МБ;
+- `mobile/nginx.web.conf` — статика Expo, SPA-fallback и проксирование
+  `/api`, `/health`, `/ready` в `api:3000` внутри сети проекта;
+- `api/.env.demo.example` — окружение с `DEMO_MODE=1`: вход `demo / demo`,
+  моковые LDAP и расписание, без доступа к реальным LDAP/upstream;
+- Caddy-маршрут — `infra/sites/schedulemasu.caddy` в репозитории `infra`;
+  порты 80/443 и TLS принадлежат `infra` edge Caddy;
+- `mobile/Dockerfile.web` — сборка статики Expo Router (`web.output: "single"`);
+- CI дополнительно собирает и публикует `ghcr.io/horizon-spark/schedulemasu-web`.
+
+Пошаговая инструкция по DNS, запуску за `infra` и проверке —
+[`deploy/public/README.md`](../deploy/public/README.md).
+
+## 6.17. Чек-лист деплоя
 
 - [ ] `.env` заполнен, `JWT_SECRET` ≥ 32 символов.
 - [ ] `REDIS_URL` задан, Redis не опубликован наружу.

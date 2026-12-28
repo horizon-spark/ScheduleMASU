@@ -19,6 +19,10 @@ import { LoginError } from "../../api/auth";
 import { colors, fonts, radii, spacing } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
 
+// Web-демо для резюме собирается с EXPO_PUBLIC_DEMO_MODE=1:
+// подставляем тестовые учётные данные, чтобы вход был в один клик.
+const IS_DEMO = process.env.EXPO_PUBLIC_DEMO_MODE === "1";
+
 export default function LoginScreen() {
   const { signIn } = useAuth();
   const router = useRouter();
@@ -28,8 +32,8 @@ export default function LoginScreen() {
   const hideKeyboardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState(IS_DEMO ? "demo" : "");
+  const [password, setPassword] = useState(IS_DEMO ? "demo" : "");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -227,8 +231,9 @@ export default function LoginScreen() {
           </Pressable>
 
           <Text style={styles.hint}>
-            Используйте учётную запись университета. Пароль передаётся только
-            на сервер университета.
+            {IS_DEMO
+              ? "Демо-режим для портфолио: вход под тестовым пользователем demo / demo, расписание и преподаватели — моковые данные."
+              : "Используйте учётную запись университета. Пароль передаётся только на сервер университета."}
           </Text>
         </View>
       </ScrollView>

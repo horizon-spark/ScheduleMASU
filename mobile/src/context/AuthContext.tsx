@@ -1,5 +1,4 @@
 // src/context/AuthContext.tsx
-import * as SecureStore from "expo-secure-store";
 import {
   createContext,
   useCallback,
@@ -18,6 +17,11 @@ import {
   USER_KEY,
 } from "../api/client";
 import { clearScheduleCache, pruneScheduleCache } from "../utils/scheduleCache";
+import {
+  deleteStoredItem,
+  getStoredItem,
+  setStoredItem,
+} from "../utils/secureStorage";
 import { clearProfileSelection } from "../utils/storage";
 
 interface AuthContextType {
@@ -47,9 +51,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     (async () => {
       try {
         const [a, r, u] = await Promise.all([
-          SecureStore.getItemAsync(ACCESS_KEY),
-          SecureStore.getItemAsync(REFRESH_KEY),
-          SecureStore.getItemAsync(USER_KEY),
+          getStoredItem(ACCESS_KEY),
+          getStoredItem(REFRESH_KEY),
+          getStoredItem(USER_KEY),
         ]);
         if (a && r) {
           refreshTokenRef.current = r;
@@ -73,12 +77,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setTokens({ accessToken: null, refreshToken: null });
       setAccessToken(null);
       setUser(null);
-      // SecureStore может быть уже почищен в client.ts, но повторная
+      // Хранилище может быть уже почищено в client.ts, но повторная
       // очистка гарантирует, что сессия не восстановится после перезапуска.
       void Promise.all([
-        SecureStore.deleteItemAsync(ACCESS_KEY),
-        SecureStore.deleteItemAsync(REFRESH_KEY),
-        SecureStore.deleteItemAsync(USER_KEY),
+        deleteStoredItem(ACCESS_KEY),
+        deleteStoredItem(REFRESH_KEY),
+        deleteStoredItem(USER_KEY),
         clearProfileSelection(),
         clearScheduleCache(),
       ]).catch((e) => console.warn("Failed to clear session data", e));
@@ -88,8 +92,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setTokensRefreshedHandler(({ accessToken: a, refreshToken: r }) => {
       refreshTokenRef.current = r;
       setAccessToken(a);
-      SecureStore.setItemAsync(ACCESS_KEY, a).catch(() => {});
-      SecureStore.setItemAsync(REFRESH_KEY, r).catch(() => {});
+      setStoredItem(ACCESS_KEY, a).catch(() => {});
+      setStoredItem(REFRESH_KEY, r).catch(() => {});
     });
 
     return () => {
@@ -107,9 +111,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } = await loginRequest(username, password);
 
     await Promise.all([
-      SecureStore.setItemAsync(ACCESS_KEY, a),
-      SecureStore.setItemAsync(REFRESH_KEY, r),
-      SecureStore.setItemAsync(USER_KEY, JSON.stringify(u ?? {})),
+      setStoredItem(ACCESS_KEY, a),
+      setStoredItem(REFRESH_KEY, r),
+      setStoredItem(USER_KEY, JSON.stringify(u ?? {})),
     ]);
 
     refreshTokenRef.current = r;
@@ -123,9 +127,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Сервер инвалидирует jti — важно до очистки локального refresh
     await logoutRequest();
     await Promise.all([
-      SecureStore.deleteItemAsync(ACCESS_KEY),
-      SecureStore.deleteItemAsync(REFRESH_KEY),
-      SecureStore.deleteItemAsync(USER_KEY),
+      deleteStoredItem(ACCESS_KEY),
+      deleteStoredItem(REFRESH_KEY),
+      deleteStoredItem(USER_KEY),
     ]);
     refreshTokenRef.current = null;
     setTokens({ accessToken: null, refreshToken: null });

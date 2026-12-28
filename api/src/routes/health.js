@@ -21,6 +21,7 @@ function buildHealthRouter() {
   router.get("/health", (_req, res) =>
     res.json({
       ok: true,
+      demo: config.demo.enabled,
       pid: process.pid,
       uptime: process.uptime(),
       loadavg: os.loadavg(),
@@ -29,7 +30,10 @@ function buildHealthRouter() {
 
   // readiness — «можно слать трафик»
   router.get("/ready", async (req, res) => {
-    const checks = { redis: "unknown", ldap: "unknown" };
+    const checks = {
+      redis: "unknown",
+      ldap: config.demo.enabled ? "demo" : "unknown",
+    };
     const redisConfigured = Boolean(config.redis.url);
     let ok = true;
 
@@ -53,32 +57,35 @@ function buildHealthRouter() {
       ok = false;
     }
 
-    // LDAP: дешёвая проверка TCP-коннекта, без bind
-    try {
-      const u = new URL(config.ldap.url);
-      await new Promise((resolve, reject) => {
-        const s = net.connect(
-          Number(u.port || 389),
-          u.hostname,
-          () => {
-            s.end();
-            resolve();
-          }
-        );
-        s.setTimeout(2000, () => {
-          s.destroy();
-          reject(new Error("ldap timeout"));
+    // LDAP: дешёвая проверка TCP-коннекта, без bind.
+    // В демо-режиме LDAP не используется.
+    if (!config.demo.enabled) {
+      try {
+        const u = new URL(config.ldap.url);
+        await new Promise((resolve, reject) => {
+          const s = net.connect(
+            Number(u.port || 389),
+            u.hostname,
+            () => {
+              s.end();
+              resolve();
+            }
+          );
+          s.setTimeout(2000, () => {
+            s.destroy();
+            reject(new Error("ldap timeout"));
+          });
+          s.on("error", reject);
         });
-        s.on("error", reject);
-      });
-      checks.ldap = "ok";
-    } catch (e) {
-      req.log.error({ err: e }, "[ready] ldap check failed");
-      checks.ldap = "fail";
-      ok = false;
+        checks.ldap = "ok";
+      } catch (e) {
+        req.log.error({ err: e }, "[ready] ldap check failed");
+        checks.ldap = "fail";
+        ok = false;
+      }
     }
 
-    res.status(ok ? 200 : 503).json({ ok, checks });
+    res.status(ok ? 200 : 503).json({ ok, checks, demo: config.demo.enabled });
   });
 
   return router;

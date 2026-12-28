@@ -1,0 +1,25 @@
+# Web-сборка Expo-клиента для публичного демо (статические файлы + SPA).
+FROM node:24-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+
+COPY . .
+
+# Относительный /api работает на любом поддомене: Caddy проксирует его в API.
+ARG EXPO_PUBLIC_API_BASE_URL=/api
+ARG EXPO_PUBLIC_DEMO_MODE=1
+ENV EXPO_PUBLIC_API_BASE_URL=$EXPO_PUBLIC_API_BASE_URL \
+    EXPO_PUBLIC_DEMO_MODE=$EXPO_PUBLIC_DEMO_MODE \
+    CI=1
+
+RUN npx expo export --platform web
+
+FROM nginx:1.27-alpine
+
+COPY nginx.web.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80

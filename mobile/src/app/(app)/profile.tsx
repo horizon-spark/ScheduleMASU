@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -66,26 +67,40 @@ export default function ProfileScreen() {
     selectGroup,
   } = useProfileSelection(() => setModalType(null));
 
+  const performLogout = async () => {
+    try {
+      setIsSigningOut(true);
+      await Promise.all([clearProfileSelection(), clearScheduleCache()]);
+      await signOut();
+      // router.replace не нужен — RootNavigator сделает редирект
+      // при смене userToken на null
+    } catch {
+      if (Platform.OS === "web") {
+        if (typeof window !== "undefined") {
+          window.alert("Не удалось выйти");
+        }
+      } else {
+        Alert.alert("Ошибка", "Не удалось выйти");
+      }
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
   const handleLogout = () => {
+    if (Platform.OS === "web") {
+      if (
+        typeof window !== "undefined" &&
+        window.confirm("Вы уверены, что хотите выйти?")
+      ) {
+        void performLogout();
+      }
+      return;
+    }
+
     Alert.alert("Выход", "Вы уверены, что хотите выйти?", [
       { text: "Отмена", style: "cancel" },
-      {
-        text: "Выйти",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            setIsSigningOut(true);
-            await Promise.all([clearProfileSelection(), clearScheduleCache()]);
-            await signOut();
-            // router.replace не нужен — RootNavigator сделает редирект
-            // при смене userToken на null
-          } catch {
-            Alert.alert("Ошибка", "Не удалось выйти");
-          } finally {
-            setIsSigningOut(false);
-          }
-        },
-      },
+      { text: "Выйти", style: "destructive", onPress: () => void performLogout() },
     ]);
   };
 

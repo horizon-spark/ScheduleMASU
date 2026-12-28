@@ -22,10 +22,27 @@ function int(name, def) {
   return n;
 }
 
+function bool(name) {
+  const v = (process.env[name] || "").trim().toLowerCase();
+  return v === "1" || v === "true" || v === "yes";
+}
+
+// Демо-режим для публичной витрины: LDAP и внешний API расписания
+// заменяются моками. Включается только явным флагом DEMO_MODE=1.
+const demoEnabled = bool("DEMO_MODE");
+
 const config = {
   env: process.env.NODE_ENV || "development",
   port: int("PORT", 3000),
   concurrency: int("WEB_CONCURRENCY", 0),
+
+  demo: {
+    enabled: demoEnabled,
+    username: process.env.DEMO_USERNAME || "demo",
+    password: process.env.DEMO_PASSWORD || "demo",
+    displayName: process.env.DEMO_DISPLAY_NAME || "Демо-пользователь",
+    email: process.env.DEMO_EMAIL || "demo@example.local",
+  },
 
   jwt: {
     secret: required("JWT_SECRET"),
@@ -37,10 +54,16 @@ const config = {
   },
 
   ldap: {
-    url: required("LDAP_URL"),
-    bindDN: required("LDAP_BIND_DN"),
-    bindCredentials: required("LDAP_BIND_CREDENTIALS"),
-    searchBase: required("LDAP_SEARCH_BASE"),
+    url: demoEnabled ? process.env.LDAP_URL || "" : required("LDAP_URL"),
+    bindDN: demoEnabled
+      ? process.env.LDAP_BIND_DN || ""
+      : required("LDAP_BIND_DN"),
+    bindCredentials: demoEnabled
+      ? process.env.LDAP_BIND_CREDENTIALS || ""
+      : required("LDAP_BIND_CREDENTIALS"),
+    searchBase: demoEnabled
+      ? process.env.LDAP_SEARCH_BASE || ""
+      : required("LDAP_SEARCH_BASE"),
     searchFilter:
       process.env.LDAP_SEARCH_FILTER ||
       "(|(sAMAccountName={{username}})(userPrincipalName={{username}}))",
@@ -77,9 +100,13 @@ const config = {
   },
 
   scheduleApi: {
-    url: required("SCHEDULE_API_URL"),
+    url: demoEnabled
+      ? process.env.SCHEDULE_API_URL || ""
+      : required("SCHEDULE_API_URL"),
     timeout: int("SCHEDULE_API_TIMEOUT_MS", 10000),
-    bearerToken: required("SCHEDULE_API_BEARER_TOKEN"),
+    bearerToken: demoEnabled
+      ? process.env.SCHEDULE_API_BEARER_TOKEN || ""
+      : required("SCHEDULE_API_BEARER_TOKEN"),
   },
 };
 
@@ -101,7 +128,7 @@ if (config.env === "production") {
     process.exit(1);
   }
 
-  if (!config.scheduleApi.url.startsWith("https://")) {
+  if (!demoEnabled && !config.scheduleApi.url.startsWith("https://")) {
     logger.warn(
       { variable: "SCHEDULE_API_URL" },
       "[ENV] SCHEDULE_API_URL should use https://"

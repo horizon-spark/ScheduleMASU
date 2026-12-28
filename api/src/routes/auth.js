@@ -1,4 +1,5 @@
 const express = require("express");
+const config = require("../config");
 const { passport } = require("../ldap");
 const { requireAuth } = require("../middleware/auth");
 const {
@@ -10,82 +11,131 @@ const {
   revokeAllForUser,
 } = require("../auth/tokens");
 
+async function sendSession(profile, req, res, logMessage) {
+  try {
+    const accessToken = signAccess(profile);
+    const refreshToken = await issueRefresh(profile);
+    req.log.info({ username: profile.username }, logMessage);
+    return res.json({
+      success: true,
+      accessToken,
+      refreshToken,
+      expiresIn: 15 * 60, // секунды, для клиента
+      user: profile,
+    });
+  } catch (e) {
+    req.log.error({ err: e }, "[auth] token issuance failed");
+    return res.status(503).json({
+      success: false,
+      code: "TOKEN_STORE_UNAVAILABLE",
+      message: "Token service unavailable",
+    });
+  }
+}
+
 function buildAuthRouter({ loginLimiter }) {
   const router = express.Router();
 
-  router.post("/login", loginLimiter, (req, res, next) => {
-    passport.authenticate("ldapauth", { session: false }, async (err, user, info) => {
-      if (err) {
-        req.log.error({ err }, "[LDAP] auth error");
-        const isTimeout =
-          err.code === "ETIMEDOUT" ||
-          err.name === "TimeoutError" ||
-          /timeout/i.test(err.message || "");
-        if (isTimeout) {
-          res.set("Retry-After", "5");
-          return res
-            .status(503)
-            .json({
+  if (config.demo.enabled) {
+    // В демо-режиме LDAP не используется: пускаем только фиксированную
+    // тестовую учётную запись из DEMO_USERNAME / DEMO_PASSWORD.
+    router.post("/login", loginLimiter, async (req, res) => {
+      const rawUsername = req.body?.username;
+      const username =
+        typeof rawUsername === "string" ? rawUsername.trim() : "";
+      const password =
+        typeof req.body?.password === "string" ? req.body.password : "";
+      const expectedUsername = config.demo.username;
+      const valid =
+        username.toLowerCase() === expectedUsername.toLowerCase() &&
+        password === config.demo.password;
+
+      if (!valid) {
+        req.log.warn({ username }, "[demo] login failed");
+        return res.status(401).json({
+          success: false,
+          code: "INVALID_CREDENTIALS",
+          message: "Invalid credentials",
+        });
+      }
+
+      return sendSession(
+        {
+          username: expectedUsername,
+          displayName: config.demo.displayName,
+          email: config.demo.email,
+        },
+        req,
+        res,
+        "[demo] login ok"
+      );
+    });
+  } else {
+    router.post("/login", loginLimiter, (req, res, next) => {
+      passport.authenticate(
+        "ldapauth",
+        { session: false },
+        async (err, user, info) => {
+          if (err) {
+            req.log.error({ err }, "[LDAP] auth error");
+            const isTimeout =
+              err.code === "ETIMEDOUT" ||
+              err.name === "TimeoutError" ||
+              /timeout/i.test(err.message || "");
+            if (isTimeout) {
+              res.set("Retry-After", "5");
+              return res.status(503).json({
+                success: false,
+                code: "LDAP_UNAVAILABLE",
+                message: "LDAP unavailable, retry later",
+              });
+            }
+            return res.status(500).json({
               success: false,
-              code: "LDAP_UNAVAILABLE",
-              message: "LDAP unavailable, retry later",
+              code: "LDAP_ERROR",
+              message: "LDAP error",
             });
+          }
+
+          if (!user) {
+            req.log.warn(
+              { username: req.body?.username },
+              "[LDAP] login failed"
+            );
+            const msg =
+              typeof info === "string"
+                ? info
+                : (info && info.message) || "Invalid credentials";
+            return res.status(401).json({
+              success: false,
+              code: "INVALID_CREDENTIALS",
+              message: msg,
+            });
+          }
+
+          const profile = {
+            username: user.sAMAccountName || null,
+            displayName: user.displayName || null,
+            email: user.mail || null,
+          };
+
+          if (!profile.username) {
+            req.log.error(
+              { ldapUser: Object.keys(user) },
+              "[LDAP] profile has no sAMAccountName"
+            );
+            return res.status(502).json({
+              success: false,
+              code: "LDAP_PROFILE_INCOMPLETE",
+              message: "LDAP profile is incomplete",
+            });
+          }
+
+          return sendSession(profile, req, res, "[LDAP] login ok");
         }
-        return res
-          .status(500)
-          .json({ success: false, code: "LDAP_ERROR", message: "LDAP error" });
-      }
-
-      if (!user) {
-        req.log.warn({ username: req.body?.username }, "[LDAP] login failed");
-        const msg =
-          typeof info === "string"
-            ? info
-            : (info && info.message) || "Invalid credentials";
-        return res
-          .status(401)
-          .json({ success: false, code: "INVALID_CREDENTIALS", message: msg });
-      }
-
-      const profile = {
-        username: user.sAMAccountName || null,
-        displayName: user.displayName || null,
-        email: user.mail || null,
-      };
-
-      if (!profile.username) {
-        req.log.error(
-          { ldapUser: Object.keys(user) },
-          "[LDAP] profile has no sAMAccountName"
-        );
-        return res.status(502).json({
-          success: false,
-          code: "LDAP_PROFILE_INCOMPLETE",
-          message: "LDAP profile is incomplete",
-        });
-      }
-
-      try {
-        const accessToken = signAccess(profile);
-        const refreshToken = await issueRefresh(profile);
-        req.log.info({ username: profile.username }, "[LDAP] login ok");
-        return res.json({
-          success: true,
-          accessToken,
-          refreshToken,
-          expiresIn: 15 * 60, // секунды, для клиента
-          user: profile,
-        });
-      } catch (e) {
-        req.log.error({ err: e }, "[auth] token issuance failed");
-        return res.status(503).json({
-          success: false,
-          code: "TOKEN_STORE_UNAVAILABLE",
-          message: "Token service unavailable",
-        });
-      }
-    })(req, res, next);
-  });
+      )(req, res, next);
+    });
+  }
 
   // Обмен refresh на новую пару. Ротация: старый jti удаляется.
   router.post("/refresh", async (req, res) => {

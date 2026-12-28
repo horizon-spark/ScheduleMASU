@@ -5,7 +5,8 @@ import {
   type AxiosError,
   type InternalAxiosRequestConfig,
 } from "axios";
-import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
+import { deleteStoredItem } from "../utils/secureStorage";
 
 const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
 if (!baseUrl) {
@@ -17,8 +18,11 @@ if (!baseUrl) {
 
 // В production обязателен HTTPS. HTTP допускается только в dev-клиенте
 // и в preview-сборке, где явно выставлен EXPO_PUBLIC_ALLOW_HTTP=1.
+// Для web-сборки за Caddy можно указать относительный путь /api:
+// браузер сам отправит запрос на HTTPS-адрес страницы.
 const allowHttp = __DEV__ || process.env.EXPO_PUBLIC_ALLOW_HTTP === "1";
-if (!allowHttp && !baseUrl.startsWith("https://")) {
+const isSameOriginBase = Platform.OS === "web" && baseUrl.startsWith("/");
+if (!allowHttp && !isSameOriginBase && !baseUrl.startsWith("https://")) {
   throw new Error(
     "В production-сборке EXPO_PUBLIC_API_BASE_URL должен начинаться с https://",
   );
@@ -208,10 +212,10 @@ api.interceptors.response.use(
 
       if (permanent) {
         currentTokens = { accessToken: null, refreshToken: null };
-        // Чистим SecureStore асинхронно и уведомляем контекст
-        SecureStore.deleteItemAsync(ACCESS_KEY).catch(() => {});
-        SecureStore.deleteItemAsync(REFRESH_KEY).catch(() => {});
-        SecureStore.deleteItemAsync(USER_KEY).catch(() => {});
+        // Чистим хранилище токенов асинхронно и уведомляем контекст
+        deleteStoredItem(ACCESS_KEY).catch(() => {});
+        deleteStoredItem(REFRESH_KEY).catch(() => {});
+        deleteStoredItem(USER_KEY).catch(() => {});
         onUnauthorized?.();
       }
 

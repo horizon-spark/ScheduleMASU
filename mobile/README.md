@@ -68,6 +68,21 @@ src/
   utils/       storage, cache, subjects, errors
 ```
 
+## Web-демо для резюме
+
+Клиент собирается и для браузера: `web.output` в `app.json` установлен в
+`single` (SPA со статическим `index.html`), а `Dockerfile.web` собирает
+статику и отдаёт её через nginx. Для витрины используется относительный
+`EXPO_PUBLIC_API_BASE_URL=/api` (web-nginx проксирует `/api` в API на том же
+поддомене) и `EXPO_PUBLIC_DEMO_MODE=1` — экран входа подставляет `demo/demo`.
+На десктопе приложение центрируется в колонке шириной 480 px, на мобильных
+занимает весь экран. Инструкция по публикации — в
+[`deploy/public/README.md`](../deploy/public/README.md).
+
+```bash
+EXPO_PUBLIC_API_BASE_URL=/api EXPO_PUBLIC_DEMO_MODE=1 npx expo export --platform web
+```
+
 ## Релиз
 
 Целевая площадка — RuStore (Android). Порядок сборки, HTTPS-требования, подпись, замена старого приложения и чек-лист публикации: [RELEASE.md](./RELEASE.md).

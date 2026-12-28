@@ -3,6 +3,7 @@ const axios = require("axios");
 const { requireAuth } = require("../middleware/auth");
 const { cached, refresh } = require("../cache");
 const config = require("../config");
+const { attachDemoRoutes } = require("../demo/routes");
 
 const RE_UID = /^[A-Za-z0-9_-]{1,64}$/;
 const RE_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -33,6 +34,11 @@ function buildScheduleRouter({ freshLimiter } = {}) {
       if (req.query.fresh !== "1") return next();
       return freshLimiter(req, res, next);
     });
+  }
+
+  if (config.demo.enabled) {
+    attachDemoRoutes(router);
+    return router;
   }
 
   const externalApi = axios.create({

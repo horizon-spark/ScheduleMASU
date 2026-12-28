@@ -22,7 +22,7 @@
       "package": "com.horizon_spark.ScheduleMASU"
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

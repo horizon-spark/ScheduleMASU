@@ -120,6 +120,22 @@ npx expo start
 - CI/CD: сборка образов в GitHub Actions и pull-деплой через GHCR без сборки на сервере — в разделе [«CI/CD»](./api/README.md#cicd-сборка-в-github-actions-pull-деплой-на-сервере).
 - Клиент: сборка через EAS, HTTPS, подпись и публикация в RuStore — в [mobile/RELEASE.md](./mobile/RELEASE.md).
 
+### Публичное демо для резюме (edge Caddy из infra + поддомен)
+
+Чтобы показать проект по ссылке, на поддомене публикуется web-версия Expo-клиента
+и API в `DEMO_MODE=1` (моковые LDAP и расписание, вход `demo / demo`).
+В сеть `edge` общего edge-прокси подключается только `web` с alias
+`schedulemasu-web`; порты на хост не публикуются, `/api`, `/health` и `/ready`
+проксирует web-nginx внутри сети проекта.
+
+- пошаговая инструкция: [deploy/public/README.md](./deploy/public/README.md);
+- окружение демо-API: [`api/.env.demo.example`](./api/.env.demo.example);
+- Caddy-маршрут: `infra/sites/schedulemasu.caddy` (в репозитории `infra`);
+- стек Redis + API + web: [`deploy/public/docker-compose.yml`](./deploy/public/docker-compose.yml).
+
+Внутренний контур `srv-project.mauniver.ru` (`api/docker-compose.yml` +
+`docker-compose.tls.yml`) при этом не меняется.
+
 ## Частые проблемы
 
 | Симптом | Причина и решение |

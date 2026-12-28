@@ -7,6 +7,7 @@ import { Montserrat_700Bold } from "@expo-google-fonts/montserrat/700Bold";
 import { OpenSans_400Regular } from "@expo-google-fonts/open-sans/400Regular";
 import { OpenSans_600SemiBold } from "@expo-google-fonts/open-sans/600SemiBold";
 import { useEffect } from "react";
+import { Platform, StyleSheet, View } from "react-native";
 import { AppErrorBoundary } from "../components/AppErrorBoundary";
 import { NetworkStatusProvider } from "../context/NetworkStatusContext";
 import { AuthProvider, useAuth } from "../context/AuthContext";
@@ -85,9 +86,34 @@ export default function RootLayout() {
     <AppErrorBoundary>
       <NetworkStatusProvider>
         <AuthProvider>
-          <RootNavigator />
+          {/* В web-демо на десктопе центрируем приложение в телефонной колонке. */}
+          <View style={styles.root}>
+            <View style={styles.shell}>
+              <RootNavigator />
+            </View>
+          </View>
         </AuthProvider>
       </NetworkStatusProvider>
     </AppErrorBoundary>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    ...(Platform.OS === "web"
+      ? { backgroundColor: "#e7edf5", alignItems: "center" }
+      : null),
+  },
+  shell: {
+    flex: 1,
+    width: "100%",
+    ...(Platform.OS === "web"
+      ? {
+          maxWidth: 480,
+          backgroundColor: "#f2f2f2",
+          boxShadow: "0 0 40px rgba(15, 40, 80, 0.14)",
+        }
+      : null),
+  },
+});

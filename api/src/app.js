@@ -4,6 +4,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 
 const config = require("./config");
+const logger = require("./logger");
 const { requestLogger } = require("./middleware/requestLogger");
 const { setupPassport, passport } = require("./ldap");
 const { createLimiters } = require("./middleware/rateLimit");
@@ -12,7 +13,13 @@ const { buildHealthRouter } = require("./routes/health");
 const { buildScheduleRouter } = require("./routes/schedule");
 
 async function createApp() {
-  setupPassport();
+  if (config.demo.enabled) {
+    logger.warn(
+      "[demo] DEMO_MODE enabled: LDAP and external schedule API are mocked"
+    );
+  } else {
+    setupPassport();
+  }
 
   const app = express();
   app.set("trust proxy", 1);
