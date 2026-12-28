@@ -40,6 +40,7 @@ VPS:80/443 → [infra: edge Caddy] → schedulemasu-web:80
 |---|---|
 | `deploy/public/docker-compose.yml` | Redis + API + web-демо; порты не публикуются, `web` в сети `edge` |
 | `deploy/public/.env.example` | Имена образов GHCR |
+| `deploy/public/deploy.sh` | Pull публичных образов GHCR + `up -d --no-build` + проверка `/health` |
 | `api/.env.demo.example` | Окружение API для демо-режима |
 | `mobile/Dockerfile.web` | Сборка Expo web в статику (`output: "single"`) + nginx SPA |
 | `mobile/nginx.web.conf` | Статика, SPA-fallback и проксирование `/api`, `/health`, `/ready` в `api:3000` |
@@ -94,8 +95,7 @@ cp deploy/public/.env.example deploy/public/.env
 - `REDIS_URL=redis://redis:6379`;
 - `DEMO_MODE=1` (в демо-режиме `LDAP_*` и `SCHEDULE_API_*` не нужны).
 
-Если пакеты GHCR приватные, предварительно выполните `docker login ghcr.io`
-с PAT, у которого есть `read:packages`. Для публичных пакетов логин не нужен.
+Пакеты GHCR публичные — `docker login ghcr.io` на сервере не требуется.
 
 ## 3. Запуск стека
 
@@ -162,18 +162,43 @@ curl -s -X POST https://schedulemasu.kadarmetovdn.duckdns.org/api/login \
 приложения для реального контура по-прежнему использует
 `EXPO_PUBLIC_API_BASE_URL=https://<ваш-домен>/api` и обычный LDAP-режим API.
 
-## 6. Обновление
+## 6. Обновление из GHCR
 
-После push в `main` CI собирает образы `schedulemasu-api`,
-`schedulemasu-nginx` и `schedulemasu-web` с тегами `latest` и `main`.
-Обновление на сервере (без сборки на VPS):
+После push в `main` CI прогоняет тесты и собирает образы `schedulemasu-api` и
+`schedulemasu-web`, публикуя их в публичные пакеты GHCR с тегами
+`sha-<commit>`, `main`, `staging` и `latest`. Теги `staging` и `production`
+относятся к внутреннему контуру; для публичного демо используйте
+`latest`/`main` или закрепите `sha-<commit>` в `deploy/public/.env`.
+
+Пакеты публичные, поэтому `docker login ghcr.io` на сервере не нужен.
+Обновление, когда потребуется:
 
 ```bash
 cd /path/to/ScheduleMASU
 git pull --ff-only
-docker compose --env-file deploy/public/.env -f deploy/public/docker-compose.yml pull
-docker compose --env-file deploy/public/.env -f deploy/public/docker-compose.yml up -d
+./deploy/public/deploy.sh
 ```
+
+Скрипт `deploy/public/deploy.sh`:
+
+- проверяет наличие `deploy/public/.env` и сети `edge`;
+- делает `docker compose pull` публичных образов `schedulemasu-api` и
+  `schedulemasu-web`;
+- запускает `up -d --no-build` только для compose-проекта `schedulemasu`
+  (без сборки на сервере и без влияния на EquipmentTracker);
+- ждёт ответа `/health` через `web` и печатает статус контейнеров.
+
+Те же действия вручную:
+
+```bash
+docker compose --env-file deploy/public/.env -f deploy/public/docker-compose.yml pull
+docker compose --env-file deploy/public/.env -f deploy/public/docker-compose.yml up -d --no-build
+docker compose --env-file deploy/public/.env -f deploy/public/docker-compose.yml ps
+curl -s https://schedulemasu.kadarmetovdn.duckdns.org/health
+```
+
+Скрипт не выполняет `git pull` сам — обновление кода/конфигов делайте отдельно
+перед запуском.
 
 Если пакеты GHCR ещё не опубликованы или нужна сборка из исходников:
 
